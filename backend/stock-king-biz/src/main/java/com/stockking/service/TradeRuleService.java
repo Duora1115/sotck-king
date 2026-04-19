@@ -32,6 +32,14 @@ public class TradeRuleService extends ServiceImpl<TradeRuleMapper, TradeRule> {
         return this.removeById(id);
     }
 
+    public boolean updateRule(TradeRule rule) {
+        return this.updateById(rule);
+    }
+
+    public TradeRule getRuleById(Long id) {
+        return this.getById(id);
+    }
+
     public boolean toggleEnabled(Long id, boolean enabled) {
         TradeRule rule = this.getById(id);
         if (rule != null) {

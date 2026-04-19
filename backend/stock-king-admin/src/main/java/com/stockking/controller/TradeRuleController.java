@@ -9,13 +9,16 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/rule")
+@RequestMapping("/api/rules")
 public class TradeRuleController {
 
     @Autowired
     private TradeRuleService tradeRuleService;
 
-    @GetMapping("/list")
+    /**
+     * GET /api/rules - 获取规则列表
+     */
+    @GetMapping
     public List<TradeRule> list(@RequestParam(required = false) String ruleType) {
         if (ruleType != null) {
             return tradeRuleService.listByType(ruleType);
@@ -23,14 +26,39 @@ public class TradeRuleController {
         return tradeRuleService.listAll();
     }
 
-    @PostMapping("/save")
-    public boolean save(@RequestBody TradeRule rule) {
-        return tradeRuleService.saveRule(rule);
+    /**
+     * POST /api/rules - 创建规则
+     */
+    @PostMapping
+    public Map<String, Object> create(@RequestBody TradeRule rule) {
+        Map<String, Object> result = new HashMap<>();
+        rule.setId(null);
+        boolean success = tradeRuleService.saveRule(rule);
+        result.put("success", success);
+        result.put("data", rule);
+        return result;
     }
 
+    /**
+     * PUT /api/rules/{id} - 更新规则
+     */
+    @PutMapping("/{id}")
+    public Map<String, Object> update(@PathVariable Long id, @RequestBody TradeRule rule) {
+        Map<String, Object> result = new HashMap<>();
+        rule.setId(id);
+        boolean success = tradeRuleService.updateRule(rule);
+        result.put("success", success);
+        return result;
+    }
+
+    /**
+     * DELETE /api/rules/{id} - 删除规则
+     */
     @DeleteMapping("/{id}")
-    public boolean delete(@PathVariable Long id) {
-        return tradeRuleService.deleteRule(id);
+    public Map<String, Object> delete(@PathVariable Long id) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", tradeRuleService.deleteRule(id));
+        return result;
     }
 
     @PostMapping("/toggle")

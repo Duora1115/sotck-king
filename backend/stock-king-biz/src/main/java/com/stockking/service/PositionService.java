@@ -52,11 +52,11 @@ public class PositionService extends ServiceImpl<PositionMapper, Position> {
         List<Position> positions = this.list();
 
         double totalMarketValue = positions.stream()
-            .mapToDouble(p -> p.getMarketValue() != null ? p.getMarketValue() : 0)
+            .mapToDouble(p -> p.getMarketValue() != null ? p.getMarketValue().doubleValue() : 0)
             .sum();
 
         double totalCost = positions.stream()
-            .mapToDouble(p -> p.getCost() != null ? p.getCost() : 0)
+            .mapToDouble(p -> p.getCost() != null ? p.getCost().doubleValue() : 0)
             .sum();
 
         // 仓位利用率（假设总资金100万）

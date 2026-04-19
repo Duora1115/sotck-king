@@ -47,35 +47,35 @@ public class TradeRecordService extends ServiceImpl<TradeRecordMapper, TradeReco
 
         // 计算收益
         double totalProfit = monthRecords.stream()
-            .mapToDouble(r -> r.getProfit() != null ? r.getProfit() : 0)
+            .mapToDouble(r -> r.getProfit() != null ? r.getProfit().doubleValue() : 0)
             .sum();
 
         // 计算胜率
         long winCount = monthRecords.stream()
-            .filter(r -> r.getProfit() != null && r.getProfit() > 0)
+            .filter(r -> r.getProfit() != null && r.getProfit().doubleValue() > 0)
             .count();
         double winRate = monthRecords.isEmpty() ? 0 : (double) winCount / monthRecords.size() * 100;
 
         // 计算盈亏比
         double totalWin = monthRecords.stream()
-            .filter(r -> r.getProfit() != null && r.getProfit() > 0)
-            .mapToDouble(r -> r.getProfit())
+            .filter(r -> r.getProfit() != null && r.getProfit().doubleValue() > 0)
+            .mapToDouble(r -> r.getProfit().doubleValue())
             .sum();
         double totalLoss = Math.abs(monthRecords.stream()
-            .filter(r -> r.getProfit() != null && r.getProfit() < 0)
-            .mapToDouble(r -> r.getProfit())
+            .filter(r -> r.getProfit() != null && r.getProfit().doubleValue() < 0)
+            .mapToDouble(r -> r.getProfit().doubleValue())
             .sum());
         double profitLossRatio = totalLoss > 0 ? totalWin / totalLoss : totalWin > 0 ? Double.POSITIVE_INFINITY : 0;
 
         // 找出最佳和最差交易
         TradeRecord bestTrade = monthRecords.stream()
             .filter(r -> r.getProfit() != null)
-            .max((a, b) -> Double.compare(a.getProfit(), b.getProfit()))
+            .max((a, b) -> Double.compare(a.getProfit().doubleValue(), b.getProfit().doubleValue()))
             .orElse(null);
 
         TradeRecord worstTrade = monthRecords.stream()
             .filter(r -> r.getProfit() != null)
-            .min((a, b) -> Double.compare(a.getProfit(), b.getProfit()))
+            .min((a, b) -> Double.compare(a.getProfit().doubleValue(), b.getProfit().doubleValue()))
             .orElse(null);
 
         Map<String, Object> stats = new HashMap<>();

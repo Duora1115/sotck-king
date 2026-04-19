@@ -237,3 +237,5 @@ export function Backtest() {
     </div>
   );
 }
+
+export default Backtest;

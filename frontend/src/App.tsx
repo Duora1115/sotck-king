@@ -2,10 +2,9 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import Positions from './pages/Positions'
+import History from './pages/History'
 import Rules from './pages/Rules'
-import Trades from './pages/Trades'
-import TradeCheck from './pages/TradeCheck'
-import MarketData from './pages/MarketData'
+import Backtest from './pages/Backtest'
 
 function App() {
   return (
@@ -15,10 +14,9 @@ function App() {
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="positions" element={<Positions />} />
-          <Route path="history" element={<Trades />} />
+          <Route path="history" element={<History />} />
           <Route path="rules" element={<Rules />} />
-          <Route path="backtest" element={<TradeCheck />} />
-          <Route path="market-data" element={<MarketData />} />
+          <Route path="backtest" element={<Backtest />} />
         </Route>
       </Routes>
     </BrowserRouter>

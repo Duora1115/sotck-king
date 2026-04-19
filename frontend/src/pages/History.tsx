@@ -1,4 +1,4 @@
-import { Calendar, Filter, ArrowUpRight, ArrowDownRight, Tag } from "lucide-react";
+import { Calendar, Filter, Tag } from "lucide-react";
 
 const tradeHistory = [
   { id: 'T-1004', symbol: 'NVDA', type: '卖出', date: '2023-10-24 14:30', price: 420.5, quantity: 50, pnl: 4500, pnlPct: 15.2, tags: ['止盈', '波段'] },
@@ -132,3 +132,5 @@ export function History() {
     </div>
   );
 }
+
+export default History;

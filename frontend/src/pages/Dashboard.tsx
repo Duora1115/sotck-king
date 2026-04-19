@@ -1,5 +1,5 @@
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { TrendingUp, TrendingDown, Activity, ShieldCheck, DollarSign } from "lucide-react";
+import { TrendingUp, Activity, ShieldCheck, DollarSign } from "lucide-react";
 
 const equityData = [
   { date: "1月", value: 100000 },

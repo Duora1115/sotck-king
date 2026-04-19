@@ -10,9 +10,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/api/trade")
+@RequestMapping("/api/trades")
 public class TradeRecordController {
 
     @Autowired
@@ -30,6 +31,11 @@ public class TradeRecordController {
             return tradeRecordService.listByDateRange(startDate, endDate);
         }
         return tradeRecordService.listAll();
+    }
+
+    @GetMapping("/stats")
+    public Map<String, Object> stats() {
+        return tradeRecordService.getMonthlyStats();
     }
 
     @DeleteMapping("/clear")

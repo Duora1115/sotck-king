@@ -8,9 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/api/position")
+@RequestMapping("/api/positions")
 public class PositionController {
 
     @Autowired
@@ -19,6 +20,16 @@ public class PositionController {
     @GetMapping("/list")
     public List<Position> list() {
         return positionService.listAll();
+    }
+
+    @GetMapping("/allocation")
+    public List<Map<String, Object>> allocation() {
+        return positionService.getAllocation();
+    }
+
+    @GetMapping("/metrics")
+    public Map<String, Object> metrics() {
+        return positionService.getMetrics();
     }
 
     @PostMapping("/save")

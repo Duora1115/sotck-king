@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS trade_record (
     price DECIMAL(10,2) NOT NULL,
     amount DECIMAL(12,2),
     fee DECIMAL(10,2) DEFAULT 0,
+    profit DECIMAL(12,2),
     create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -35,11 +36,16 @@ CREATE INDEX idx_trade_date ON trade_record(trade_date);
 CREATE TABLE IF NOT EXISTS trade_rule (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     rule_name VARCHAR(100) NOT NULL,
+    title VARCHAR(255),
+    category VARCHAR(50),
     rule_type VARCHAR(50) NOT NULL,
     rule_expression VARCHAR(500),
     description VARCHAR(500),
     weight INT DEFAULT 1,
     enabled TINYINT DEFAULT 1,
+    status TINYINT DEFAULT 1,
+    violations INT DEFAULT 0,
+    last_violated TIMESTAMP,
     create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     update_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

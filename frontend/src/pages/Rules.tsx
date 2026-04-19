@@ -115,3 +115,4 @@ export function Rules() {
     </div>
   );
 }
+export default Rules;

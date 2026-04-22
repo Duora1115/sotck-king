@@ -36,30 +36,26 @@ public class RuleEngine {
 
         for (TradeRule rule : enabledRules) {
             maxScore += rule.getWeight() * 10;
-            boolean passed = false;
+            String ruleType = rule.getRuleType();
 
-            switch (rule.getRuleType()) {
-                case "TECHNICAL":
-                    RuleCheckResult technicalResult = checkTechnicalRule(rule, dataList);
-                    technicalResults.add(technicalResult);
-                    if (technicalResult.isPassed()) {
-                        totalScore += rule.getWeight() * 10;
-                    }
-                    break;
-                case "FUNDAMENTAL":
-                    RuleCheckResult fundamentalResult = checkFundamentalRule(rule, dataList);
-                    fundamentalResults.add(fundamentalResult);
-                    if (fundamentalResult.isPassed()) {
-                        totalScore += rule.getWeight() * 10;
-                    }
-                    break;
-                case "RISK":
-                    RuleCheckResult riskResult = checkRiskRule(rule, dataList);
-                    riskResults.add(riskResult);
-                    if (!riskResult.isPassed()) {
-                        totalScore -= rule.getWeight() * 5;
-                    }
-                    break;
+            if ("TECHNICAL".equals(ruleType)) {
+                RuleCheckResult technicalResult = checkTechnicalRule(rule, dataList);
+                technicalResults.add(technicalResult);
+                if (technicalResult.isPassed()) {
+                    totalScore += rule.getWeight() * 10;
+                }
+            } else if ("FUNDAMENTAL".equals(ruleType)) {
+                RuleCheckResult fundamentalResult = checkFundamentalRule(rule, dataList);
+                fundamentalResults.add(fundamentalResult);
+                if (fundamentalResult.isPassed()) {
+                    totalScore += rule.getWeight() * 10;
+                }
+            } else if ("RISK".equals(ruleType)) {
+                RuleCheckResult riskResult = checkRiskRule(rule, dataList);
+                riskResults.add(riskResult);
+                if (!riskResult.isPassed()) {
+                    totalScore -= rule.getWeight() * 5;
+                }
             }
         }
 
@@ -81,11 +77,11 @@ public class RuleEngine {
         result.setCanBuy(totalScore >= 50);
 
         StringBuilder summary = new StringBuilder();
-        summary.append(String.format("综合得分: %d/%s%n", totalScore, result.getRating()));
-        summary.append(String.format("技术面检查: %d/%d 通过%n",
-            technicalResults.stream().filter(RuleCheckResult::isPassed).count(), technicalResults.size()));
-        summary.append(String.format("基本面检查: %d/%d 通过%n",
-            fundamentalResults.stream().filter(RuleCheckResult::isPassed).count(), fundamentalResults.size()));
+        summary.append("综合得分: ").append(totalScore).append("/").append(result.getRating()).append("\n");
+        long techPassed = technicalResults.stream().filter(RuleCheckResult::isPassed).count();
+        summary.append("技术面检查: ").append(techPassed).append("/").append(technicalResults.size()).append(" 通过\n");
+        long fundPassed = fundamentalResults.stream().filter(RuleCheckResult::isPassed).count();
+        summary.append("基本面检查: ").append(fundPassed).append("/").append(fundamentalResults.size()).append(" 通过\n");
         result.setSummary(summary.toString());
 
         return result;

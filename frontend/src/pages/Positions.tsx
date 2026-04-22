@@ -47,13 +47,32 @@ export function Positions() {
 
   const fetchData = async () => {
     try {
-      const [positionsRes, allocationRes, metricsRes] = await Promise.all([
-        getPositions(),
-        getAllocation(),
-        getPositionMetrics(),
-      ]);
-      setPositions(positionsRes.data || []);
-      setAllocation(allocationRes.data || []);
+      const positionsRes = await getPositions().catch(() => ({ data: [] }));
+      const allocationRes = await getAllocation().catch(() => ({ data: [] }));
+      const metricsRes = await getPositionMetrics().catch(() => ({ data: null }));
+
+      // 处理positions数据，转换字段名
+      const rawPositions = positionsRes.data || [];
+      const processedPositions = rawPositions.map((p: any) => ({
+        id: p.id,
+        stockCode: p.stockCode,
+        stockName: p.stockName,
+        quantity: p.quantity,
+        costPrice: p.costPrice || p.cost || 0,
+        currentPrice: p.currentPrice || p.marketValue / p.quantity || 0,
+        change: p.currentPrice && p.costPrice ? ((p.currentPrice - p.costPrice) / p.costPrice * 100) : 0,
+        value: p.value || p.marketValue || 0,
+      }));
+
+      const colorArray = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'];
+      const rawAllocation = allocationRes.data || [];
+      const processedAllocation = rawAllocation.map((item: any, index: number) => ({
+        ...item,
+        color: item.color || colorArray[index % colorArray.length]
+      }));
+
+      setPositions(processedPositions);
+      setAllocation(processedAllocation);
       setMetrics(metricsRes.data || null);
     } catch (error) {
       console.error("获取数据失败:", error);
@@ -98,7 +117,7 @@ export function Positions() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <div className="bg-white p-6 rounded-xl border border-neutral-200 shadow-sm flex flex-col items-center justify-center">
           <h3 className="text-sm font-medium text-neutral-500 w-full text-left mb-4">资产分布</h3>
-          <div className="w-full h-[250px]">
+          <div className="w-full h-[250px] bg-white">
             {allocation.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -113,6 +132,29 @@ export function Positions() {
                   >
                     {allocation.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <RechartsTooltip
+                    formatter={(value: number) => `¥${value.toLocaleString()}`}
+                    contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }}
+                  />
+                  <Legend layout="horizontal" verticalAlign="bottom" align="center" iconType="circle" />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : positions.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={positions.map(p => ({ name: p.stockCode, value: p.value }))}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={90}
+                    paddingAngle={5}
+                    dataKey="value"
+                  >
+                    {positions.map((_, index) => (
+                      <Cell key={`cell-${index}`} fill={['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'][index % 5]} />
                     ))}
                   </Pie>
                   <RechartsTooltip
@@ -191,8 +233,8 @@ export function Positions() {
                       <div className="text-xs text-neutral-500">{pos.stockName}</div>
                     </td>
                     <td className="px-6 py-4 text-right text-neutral-700">{pos.quantity}</td>
-                    <td className="px-6 py-4 text-right text-neutral-700">¥{pos.costPrice.toFixed(2)}</td>
-                    <td className="px-6 py-4 text-right font-medium text-neutral-900">¥{pos.currentPrice.toFixed(2)}</td>
+                    <td className="px-6 py-4 text-right text-neutral-700">${pos.costPrice.toFixed(2)}</td>
+                    <td className="px-6 py-4 text-right font-medium text-neutral-900">${pos.currentPrice.toFixed(2)}</td>
                     <td className="px-6 py-4 text-right">
                       <div className={`inline-flex items-center justify-end font-medium ${pos.change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                         {pos.change >= 0 ? '+' : ''}{pos.change.toFixed(2)}%
@@ -200,7 +242,7 @@ export function Positions() {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right text-neutral-900 font-medium">
-                      ¥{pos.value.toLocaleString()}
+                      ${pos.value.toLocaleString()}
                     </td>
                     <td className="px-6 py-4 text-center">
                       <button className="p-1.5 text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 rounded-md transition-colors">
